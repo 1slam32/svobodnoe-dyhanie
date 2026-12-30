@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Свободное дыхание</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f8f3;color:#193326;font-family:Arial,sans-serif}
+header{background:#176b46;color:white;padding:25px 20px 30px;border-radius:0 0 25px 25px}
+header h1{margin:10px 0;font-size:27px}
+header p{margin:0;color:#d9f4e3}
+main{padding:18px;max-width:600px;margin:auto}
+.card{background:white;padding:19px;border-radius:18px;margin-bottom:15px;box-shadow:0 3px 15px #153d1810}
+h2{font-size:19px;margin:0 0 12px}
+.number{font-size:35px;font-weight:bold;color:#168653}
+button{border:0;background:#168653;color:white;padding:14px 18px;border-radius:12px;font-size:15px;font-weight:bold;width:100%;margin-top:10px}
+button.secondary{background:#e5f4e9;color:#176b46}
+input{width:100%;padding:13px;border:1px solid #d5e5d9;border-radius:10px;font-size:16px;margin:8px 0 12px}
+label{font-size:14px;color:#496653}
+nav{display:flex;justify-content:space-around;background:white;padding:15px 4px;position:sticky;bottom:0;border-top:1px solid #dce9df}
+nav button{width:auto;margin:0;padding:10px;background:#e5f4e9;color:#176b46;font-size:12px}
+.page{display:none}.page.active{display:block}
+small{color:#688273}
+</style>
+</head>
+<body>
+<header>
+<div>🌿 ТВОЙ ПУТЬ К СВОБОДЕ</div>
+<h1>Свободное дыхание</h1>
+<p>Каждый день без никотина — твоя победа.</p>
+</header>
+
+<main>
+<section class="page active" id="home">
+<div class="card">
+<h2>Твоя новая жизнь начинается здесь</h2>
+<div class="number" id="days">0 дней</div>
+<small>Твой путь без курения</small>
+<p id="message">Каждый маленький шаг имеет значение.</p>
+<button onclick="show('settings')">Начать мой путь</button>
+</div>
+<div class="card">
+<h2>💰 Сэкономленные деньги</h2>
+<div class="number" id="money">0 ₽</div>
+<small>Расчёт на основе твоих данных</small>
+</div>
+<div class="card">
+<h2>❤️ Возникло желание закурить?</h2>
+<p>Не нужно бороться с тягой в одиночку. Давай попробуем пережить ближайшие несколько минут.</p>
+<button onclick="show('help')">Мне хочется закурить</button>
+</div>
+<div class="card">
+<h2>🌱 Совет дня</h2>
+<p id="advice">Не думай о всём пути сразу. Сосредоточься на сегодняшнем дне.</p>
+<button class="secondary" onclick="newAdvice()">Другой совет</button>
+</div>
+</section>
+
+<section class="page" id="help">
+<div class="card">
+<h2>Ты справишься ❤️</h2>
+<p>Попробуй небольшую практику:</p>
+<ol>
+<li>Отложи решение закурить на 5 минут.</li>
+<li>Сделай несколько спокойных вдохов и выдохов.</li>
+<li>Выпей стакан воды.</li>
+<li>Пройдись или переключи внимание.</li>
+<li>Напиши близкому человеку, если нужна поддержка.</li>
+</ol>
+<p>Тяга может ослабнуть. Не требуй от себя идеального результата.</p>
+<button onclick="startTimer()">Начать 5 минут</button>
+<div class="number" id="timer"></div>
+<button class="secondary" onclick="show('home')">Вернуться на главную</button>
+</div>
+</section>
+
+<section class="page" id="settings">
+<div class="card">
+<h2>Настрой свой путь 🌿</h2>
+<label>Дата отказа от курения</label>
+<input type="date" id="quitDate">
+<label>Сколько пачек выкуривал в день?</label>
+<input type="number" id="packs" value="1" min="0" step="0.1">
+<label>Цена одной пачки (₽)</label>
+<input type="number" id="price" value="200" min="0">
+<button onclick="save()">Сохранить данные</button>
+<p><small>Это ориентировочный расчёт экономии, а не медицинская оценка.</small></p>
+</div>
+</section>
+</main>
+
+<nav>
+<button onclick="show('home')">🏠 Главная</button>
+<button onclick="show('help')">❤️ Поддержка</button>
+<button onclick="show('settings')">⚙️ Настройки</button>
+</nav>
+
+<script>
+const tg=window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+function show(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+window.scrollTo(0,0);
+}
+
+function save(){
+const date=document.getElementById('quitDate').value;
+const packs=Number(document.getElementById('packs').value);
+const price=Number(document.getElementById('price').value);
+if(!date||packs<0||price<0||new Date(date)>new Date()){
+alert('Проверь введённые данные');
+return;
+}
+localStorage.setItem('quitDate',date);
+localStorage.setItem('packs',packs);
+localStorage.setItem('price',price);
+update();
+show('home');
+}
+
+function update(){
+const date=localStorage.getItem('quitDate');
+const packs=Number(localStorage.getItem('packs')||0);
+const price=Number(localStorage.getItem('price')||0);
+if(date){
+const days=Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-new Date(date+'T00:00:00'))/86400000));
+document.getElementById('days').textContent=days+' дней';
+document.getElementById('money').textContent=Math.round(days*packs*price)+' ₽';
+document.getElementById('message').textContent=days===0?'Сегодня твой первый день. Начни с одного шага!':'Ты продолжаешь свой путь. Это достойно уважения!';
+document.getElementById('quitDate').value=date;
+}
+document.getElementById('packs').value=packs||1;
+document.getElementById('price').value=price||200;
+}
+
+const advices=[
+'Не думай о всём пути сразу. Сосредоточься на сегодняшнем дне.',
+'Попросить поддержки — это проявление силы.',
+'Небольшая прогулка поможет переключить внимание.',
+'Напоминай себе, ради чего ты решил отказаться от курения.',
+'Неудача не отменяет твоих усилий. Можно начать снова.'
+];
+function newAdvice(){
+document.getElementById('advice').textContent=advices[Math.floor(Math.random()*advices.length)];
+}
+let interval;
+function startTimer(){
+clearInterval(interval);
+let seconds=300;
+document.getElementById('timer').textContent='05:00';
+interval=setInterval(()=>{
+seconds--;
+document.getElementById('timer').textContent=
+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+if(seconds<=0){
+clearInterval(interval);
+document.getElementById('timer').textContent='Ты уделил себе эти 5 минут ❤️';
+}
+},1000);
+}
+update();
+</script>
+</body>
+</html>
